@@ -13,6 +13,9 @@ if (RAILWAY_VOLUME_DIR) {
     if (!fs.existsSync(RAILWAY_VOLUME_DIR)) {
         fs.mkdirSync(RAILWAY_VOLUME_DIR, { recursive: true });
     }
+} else if (process.env.VERCEL) {
+    // Vercel Serverless 只有 /tmp 可写；实例回收后数据库重置，仅用于在线演示
+    dbPath = path.join('/tmp', 'campus_mate.db');
 } else {
     // 本地环境
     dbPath = path.join(__dirname, '../campus_mate.db');
@@ -22,6 +25,7 @@ console.log('数据库路径:', dbPath);
 let db = null;
 
 function init() {
+    if (db) return; // 已初始化（如 Vercel 复用温实例）时直接返回
     db = new Database(dbPath, { verbose: null });
     db.pragma('journal_mode = WAL');
     db.pragma('cache_size = 10000');

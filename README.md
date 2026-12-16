@@ -11,7 +11,7 @@
 ## 项目链接
 
 - GitHub 仓库：https://github.com/CR7-ljt/campus-mate
-- 在线部署：https://campus-mate-ruddy.vercel.app（页面已部署；账号和帖子 API 仍需配置持久化数据库后才能作为生产服务使用）
+- 在线演示：https://campus-mate-ruddy.vercel.app （Vercel 部署；登录、发布等接口可用，但数据保存在函数临时目录，实例回收后会重置；需长期保存请按 Railway 方式部署）
 
 ## 项目简介
 
@@ -97,18 +97,24 @@ Campus Mate 是一个围绕大学生日常互助需求设计的校园搭子平�
 - **JWT 认证机制**：使用 access token 与 refresh token 维护登录状态，并将 refresh token 存入数据库。
 - **SQLite 本地持久化**：使用 better-sqlite3 简化部署和本地开发，适合轻量级原型产品。
 - **权限控制**：编辑和删除接口会校验发布者身份，避免用户修改他人内容。
-- **部署友好**：已包含 Railway 配置，并支持通过 Railway Volume 保存数据库文件。
+- **接口防护**：使用 helmet 设置常规安全响应头；API 全局按 IP 限流（每 15 分钟 600 次），登录 / 注册 / 刷新 token 接口更严格（每 15 分钟 30 次），超限返回 429 与友好提示。
+- **自动化测试**：Jest + Supertest 覆盖用户中心接口的未登录、无效 token、参数校验与生产环境错误脱敏等用例。
+- **部署友好**：已包含 Railway 配置，并支持通过 Railway Volume 保存数据库文件；同时提供 Vercel Serverless 入口（`api/index.js`，使用临时数据库供在线演示）。
 
 ## 项目结构
 
 ```text
 campus-mate/
 ├── README.md
+├── LICENSE                     # MIT 许可证
 ├── index.html                  # 前端主页面
 ├── server.js                   # Express 服务入口
 ├── package.json                # 项目依赖与启动脚本
 ├── railway.json                # Railway 部署配置
+├── vercel.json                 # Vercel 重写规则
 ├── .env.example                # 环境变量示例
+├── api/
+│   └── index.js                # Vercel Serverless 入口（冷启动初始化数据库）
 ├── assets/
 │   └── screenshots/            # 作品集截图
 ├── docs/
@@ -271,10 +277,10 @@ http://localhost:3000
 - 增加更完整的表单校验与错误提示
 - 增加帖子详情页、评论或私信能力
 - 增加分页、排序和更多搜索条件
-- 增加自动化测试和接口测试覆盖
+- 扩充自动化测试与接口测试覆盖（当前已覆盖用户中心接口的鉴权与参数校验，认证与帖子接口待补充）
 - 增加管理员审核和举报机制
 - 将数据库迁移到 PostgreSQL，提升线上扩展能力
 
 ## 许可证
 
-MIT License
+[MIT License](./LICENSE) © 2026 Jingtao Li

@@ -15,6 +15,8 @@ app.use(express.json());
 app.use('/api/user', userRoutes);
 
 const token = jwt.sign({ userId: 7 }, 'test-secret');
+// 路由使用 process.env.JWT_SECRET 验签，这里与测试 token 保持一致
+process.env.JWT_SECRET = 'test-secret';
 const auth = { Authorization: `Bearer ${token}` };
 
 describe('user routes', () => {

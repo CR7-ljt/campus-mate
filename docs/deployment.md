@@ -52,13 +52,23 @@ const RAILWAY_VOLUME_DIR = process.env.RAILWAY_VOLUME_DIR;
 
 生产环境必须设置至少 32 个字符的随机 `JWT_SECRET` 与 `JWT_REFRESH_SECRET`。服务启动时会检查这两项；未设置或长度不足时将拒绝启动。
 
-## 4. Vercel 部署限制
+## 4. Vercel 部署（在线演示）
 
-项目已加入 Vercel 静态前端配置，但这不会让 SQLite 数据库变成持久化存储。Vercel Functions 的本地文件系统会在调用后回收；当前 API 依赖 `better-sqlite3` 和启动时初始化数据库，因此不能把它作为可靠的完整生产部署。要在 Vercel 上提供完整功能，需先将数据库迁移至托管 PostgreSQL（或其他外部持久数据库），并配置连接串、`JWT_SECRET` 和 `JWT_REFRESH_SECRET`。
+仓库已包含 Vercel Serverless 入口 `api/index.js` 与 `vercel.json` 重写规则：
 
-## 5. Vercel 前端部署
+- 函数冷启动时会调用 `db.init()`；`database/db.js` 检测到 `VERCEL` 环境变量后会把 SQLite 放到 `/tmp/campus_mate.db`，并写入演示数据。
+- 因此在线演示可以完成浏览、登录演示账号、发布、收藏等完整流程。
+- 但 Vercel 的函数文件系统是临时的：实例回收或扩缩容后数据会重置，**不要在该环境存放需要长期保留的真实用户数据**。
+- 必须在 Vercel 项目的 Environment Variables 中配置 `JWT_SECRET` 与 `JWT_REFRESH_SECRET`（各至少 32 个字符）；否则生产模式下服务会在启动时抛错，接口返回 500。
 
-README 中的在线地址指向 Vercel 生产域名。该部署可托管页面资源，但此项目的 API 仍使用 SQLite；Vercel 无服务器文件系统不保证数据库文件持久保存。因此不可在该环境创建真实用户或依赖数据留存。完整线上功能应先迁移到托管 PostgreSQL 等外部数据库，再配置数据库连接和生产 JWT 密钥。
+## 5. Vercel 部署步骤
+
+1. 在 Vercel 导入 GitHub 仓库 `campus-mate`（Framework Preset 选 Other，无需构建命令）。
+2. 在 Project Settings → Environment Variables 添加 `JWT_SECRET`、`JWT_REFRESH_SECRET`（各至少 32 位随机字符串）。
+3. 重新部署（Redeploy）。
+4. 访问 `https://<project>.vercel.app/api/health`，应返回 `{"success":true,"status":"ok"}`。
+
+需要持久化数据时，请按第 6 节使用 Railway + Volume，或先将数据库迁移到托管 PostgreSQL。
 
 ## 6. Railway 完整服务部署
 
