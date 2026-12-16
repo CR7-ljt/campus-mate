@@ -29,3 +29,4 @@ Thumbs.db
 simple-test.html
 test-api.html
 .vercel
+.env*

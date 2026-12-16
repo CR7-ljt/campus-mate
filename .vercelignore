@@ -1,0 +1,10 @@
+logs/
+*.db
+*.db-shm
+*.db-wal
+node_modules/
+.env
+.env.*
+!.env.example
+.vercel/
+.git/

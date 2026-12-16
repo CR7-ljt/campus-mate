@@ -1,10 +1,15 @@
 const fs = require('fs');
 const path = require('path');
 
-const logDir = path.join(__dirname, '../logs');
+// Vercel Serverless 只有 /tmp 可写；本地默认写入项目 logs/
+const logDir = process.env.VERCEL ? path.join('/tmp', 'logs') : path.join(__dirname, '../logs');
 
-if (!fs.existsSync(logDir)) {
-    fs.mkdirSync(logDir, { recursive: true });
+try {
+    if (!fs.existsSync(logDir)) {
+        fs.mkdirSync(logDir, { recursive: true });
+    }
+} catch (err) {
+    // 目录不可创建时不阻塞启动，写入阶段会退化到控制台输出
 }
 
 const getTimestamp = () => {
@@ -28,9 +33,16 @@ const log = (level, message, data = {}) => {
     
     const logLine = JSON.stringify(logEntry) + '\n';
     
-    fs.appendFileSync(path.join(logDir, getLogFileName()), logLine);
+    let fileWritten = false;
+    try {
+        fs.appendFileSync(path.join(logDir, getLogFileName()), logLine);
+        fileWritten = true;
+    } catch (err) {
+        // 文件系统只读（如未配置可写目录的 Serverless 环境）时不影响请求处理
+        fileWritten = false;
+    }
     
-    if (process.env.NODE_ENV !== 'production') {
+    if (!fileWritten || process.env.NODE_ENV !== 'production' || process.env.VERCEL) {
         const colorMap = {
             info: '\x1b[36m',
             warn: '\x1b[33m',
